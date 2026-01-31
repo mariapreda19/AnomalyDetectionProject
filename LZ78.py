@@ -93,6 +93,36 @@ def build_lz78_tree(S, verbose=False):
 
     return root
 
+def predict_sequence_probability(tree_root, sequence):
+    """
+    Predict the probability of a given sequence using the LZ78 tree.
+    The probability is computed as the product of edge probabilities along the path.
+    """
+    current_node = tree_root
+    #print(current_node.children)
+    probability = 1.0
+
+    for symbol in sequence:
+        if symbol in current_node.children:
+           # print(f"At node: {current_node.symbol}, looking for symbol: {symbol}")
+            next_node = current_node.children[symbol]
+            probability *= next_node.edge_prob
+            current_node = next_node
+            # print the path for debugging
+            #print(f"Traversing to symbol: {symbol}, Edge Prob: {next_node.edge_prob}, Cumulative Prob: {probability}, "
+                  #f"with children {list(current_node.children.keys())}")
+            if current_node.is_leaf():
+                #print(f"Reached leaf at symbol: {current_node.symbol}, resetting to root.")
+                # If we reach a leaf, we go back to root
+                current_node = tree_root
+        else:
+            #print(f"Symbol {symbol} not in the alphabet. Stopped at current node {current_node.symbol}.")
+            probability = 0.0
+            break
+
+
+    return probability
+
 
 # --- TESTARE ---
 if __name__ == "__main__":
@@ -106,7 +136,6 @@ if __name__ == "__main__":
 
     def print_tree_with_probs(node, depth=0):
         indent = "    " * depth
-        # Afișăm Simbolul, Contorul, P(nod) și P(muchie)
         info = f"Sym: {node.symbol} | Cnt: {node.count} | P(node): {node.node_prob:.4f} | P(edge): {node.edge_prob:.4f}"
         print(f"{indent}{info}")
 
@@ -114,5 +143,11 @@ if __name__ == "__main__":
             print_tree_with_probs(child, depth + 1)
 
 
-    print("\nStructura Arborelui cu Probabilități:")
+    print("\nLZ78 Tree with Probabilities:")
     print_tree_with_probs(lz_tree_root)
+
+    T = ['A', 'B', 'C']
+
+    prob = predict_sequence_probability(lz_tree_root, T)
+    print(prob)
+
